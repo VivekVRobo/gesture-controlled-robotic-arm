@@ -112,7 +112,7 @@ PCA9685 at 50 Hz
 Base · Shoulder · Elbow · Gripper
 ```
 
-The control loop runs at **50 Hz** on both the transmitter and receiver side.
+The receiver schedules a control tick every **20 ms** (nominally 50 Hz). The transmitter waits 20 ms after each iteration, in addition to IMU reads, radio transmission and serial output. Its actual packet rate is therefore not guaranteed to be 50 Hz.
 
 ---
 
@@ -181,6 +181,8 @@ Responsibilities:
 * map orientation into control commands
 * transmit a compact packet over nRF24L01
 * report transmission telemetry over Serial
+
+In the current transmitter sketch, roll controls the base and pitch controls the shoulder. The elbow target is fixed at 90° and the gripper target at 30° (open); independent elbow and gripper gesture control is not implemented in this revision.
 
 Configuration:
 
@@ -265,7 +267,7 @@ The committed bench design includes rail decoupling and a dedicated actuator sup
 * joint angle clamping
 * reachable and unreachable IK workspace cases
 
-This suite validates software behavior. It is not treated as a substitute for physical measurement.
+These tests exercise a Python model of the receiver logic, not the compiled Arduino firmware. They do not establish firmware build success, radio timing or physical motion accuracy.
 
 ---
 
